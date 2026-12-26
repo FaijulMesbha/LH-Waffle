@@ -50,8 +50,8 @@ the as-built architecture is [`docs/architecture.md`](docs/architecture.md) §15
 ## Pinkmans Build
 
 A separate release build for learning spoken/conversational Arabic on
-Kali Linux. Download it from GitHub Releases:
-<https://github.com/FaijulMesbha/LH-Waffle/releases>.
+Kali Linux, living in its own repository. Download it from GitHub Releases:
+<https://github.com/FaijulMesbha/Pinkmans-Build>.
 
 The build ships a guided in-app setup for the keys it needs:
 
@@ -63,7 +63,7 @@ Brave search has been removed in this build. On Kali Linux, install in one
 command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/FaijulMesbha/LH-Waffle/pinkmans-build/pinkmans-install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/FaijulMesbha/Pinkmans-Build/main/pinkmans-install.sh | bash
 ```
 
 ## Build (Linux, on this machine)
