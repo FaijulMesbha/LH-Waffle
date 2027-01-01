@@ -35,7 +35,7 @@
  * EXPAND icon (opens the session overlay) when a chat page is mounted.
  */
 
-import { cloneElement, isValidElement, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { cloneElement, createElement, isValidElement, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { CheckIcon, CopyIcon, MaximizeIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -50,6 +50,7 @@ import { MermaidError } from "@/components/mermaid-error";
 import { blurAfterPointerClick } from "@/components/focus-hygiene";
 import { chartSize, useSessionMermaid } from "@/components/session-overlay";
 import { Hint } from "@/components/ui/hint";
+import { annotateChildren } from "@/components/arabic-annotations";
 
 // ─── The one affordance: the hover-reveal corner copy ────────────────────────
 
@@ -473,10 +474,48 @@ export function MarkdownStrong(props: ComponentProps<"strong"> & ExtraProps) {
 	);
 }
 
+/** Text-block override (Arabic reading aid, 2027-01-01): every prose block
+ *  routes its children through the annotation parser. `node` is Streamdown's
+ *  — dropped so it never reaches the DOM. Streamdown's default look for each
+ *  tag (classes + the list-item marker) is re-applied here, because an
+ *  override REPLACES the default renderer outright. */
+const BLOCK_DEFAULTS: Record<string, { className?: string; attrs?: Record<string, string> }> = {
+	li: { className: "py-1 [&>p]:inline", attrs: { "data-streamdown": "list-item" } },
+	td: { className: "px-4 py-2 text-sm" },
+	th: { className: "whitespace-nowrap px-4 py-2 text-left font-semibold text-sm" },
+	h1: { className: "mt-6 mb-2 font-semibold text-3xl" },
+	h2: { className: "mt-6 mb-2 font-semibold text-2xl" },
+	h3: { className: "mt-6 mb-2 font-semibold text-xl" },
+	h4: { className: "mt-6 mb-2 font-semibold text-lg" },
+	h5: { className: "mt-6 mb-2 font-semibold text-base" },
+	h6: { className: "mt-6 mb-2 font-semibold text-sm" },
+};
+
+type BlockProps = ExtraProps & { children?: ReactNode; className?: string };
+
+function annotatedBlock(tag: "p" | "li" | "td" | "th" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6") {
+	const def = BLOCK_DEFAULTS[tag];
+	return function Block(props: BlockProps) {
+		const { children, node, className, ...rest } = props;
+		const cls = def?.className ? cn(def.className, className) : className;
+		return createElement(tag, { ...def?.attrs, ...rest, className: cls }, annotateChildren(children));
+	};
+}
+
 export const mdComponents = {
 	code: MarkdownCode,
 	table: MarkdownTable,
 	span: MathDisplay,
 	strong: MarkdownStrong,
 	blockquote: MarkdownBlockquote,
+	p: annotatedBlock("p"),
+	li: annotatedBlock("li"),
+	td: annotatedBlock("td"),
+	th: annotatedBlock("th"),
+	h1: annotatedBlock("h1"),
+	h2: annotatedBlock("h2"),
+	h3: annotatedBlock("h3"),
+	h4: annotatedBlock("h4"),
+	h5: annotatedBlock("h5"),
+	h6: annotatedBlock("h6"),
 };

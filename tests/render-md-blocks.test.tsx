@@ -272,3 +272,12 @@ describe("ThinkingBlock — the document band + ⌘T sync (owner rounds, 2026-10
 		setAllUserThinkingOpen(true);
 	});
 });
+
+describe("md-blocks — Arabic reading aid", () => {
+	it("tagged prose renders the run and hides the tag", () => {
+		const html = render("[[ar:كتابٌ|kitābun|book]]");
+		assert.ok(html.includes('data-testid="arabic-run"'), "the run mounts inside markdown prose");
+		assert.ok(html.includes("كتابٌ"), "the Arabic word survives");
+		assert.ok(!html.includes("[[ar:"), "the raw tag never shows");
+	});
+});

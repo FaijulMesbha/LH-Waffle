@@ -32,6 +32,7 @@ import {
 	InboxIcon,
 	ListTodoIcon,
 	Menu as MenuIcon,
+	MicIcon,
 	PlusIcon,
 	SettingsIcon,
 	SunIcon,
@@ -76,6 +77,7 @@ export const WAFFLE_NAV_ROWS: readonly WaffleNavRow[] = [
 	{ id: "tasks", label: "Tasks", href: "/tasks", icon: ListTodoIcon },
 	{ id: "memory", label: "Memory", href: "/memory", icon: BrainIcon },
 	{ id: "academic", label: "Academic", href: "/academic", icon: GraduationCapIcon },
+	{ id: "tilawah", label: "Tilawah", href: "/tilawah", icon: MicIcon },
 	{ id: "personal", label: "Personal", href: "/personal", icon: HeartPulseIcon },
 ];
 

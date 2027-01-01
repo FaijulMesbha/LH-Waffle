@@ -30,6 +30,7 @@ export function resolveAppearance(delta: AppearanceSettings | undefined) {
 		background: delta?.background ?? f.background,
 		fontFamily: delta?.fontFamily ?? f.fontFamily,
 		proseFontSize: delta?.proseFontSize ?? f.proseFontSize,
+		arabicFontSize: delta?.arabicFontSize ?? f.arabicFontSize,
 		// 1 is the interface scale's factory value. Kept off FACTORY_SETTINGS'
 		// shape: settings-resolution.ts builds the factory-typed appearance
 		// from it and lives outside this change's file set.
@@ -87,6 +88,9 @@ export function appearanceVars(a: ReturnType<typeof resolveAppearance>): Record<
 	// The ONE documented reading-size variable (typography round 4): prose,
 	// inputs, and session titles all read it, so one setProperty moves them.
 	vars["--lh-prose-size"] = `${a.proseFontSize}px`;
+	// Arabic glyph scale (reading aid, 2027-01-01): the generated face and the
+	// prose leading derive from this ratio, so one knob moves both together.
+	vars["--lh-arabic-ratio"] = String(Math.round((a.arabicFontSize / a.proseFontSize) * 1000) / 1000);
 	// Interface scale: the type ladder and the spacing base multiply by it
 	// (globals.css @theme inline). Always applied, like the prose size.
 	vars["--lh-ui-scale"] = String(a.uiScale);

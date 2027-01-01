@@ -252,6 +252,11 @@ export function PersonalView({
 	};
 
 	return (
+		<div className="flex h-full min-h-0 flex-col">
+			{/* Window-drag band above the page (home.tsx strip idiom, in-flow so
+			 *  nothing sits under it): the top edge drags on this surface too. */}
+			<div className="lh-drag select-none h-13 shrink-0" aria-hidden="true" />
+			<div className="min-h-0 flex-1 overflow-y-auto">
 		<div
 			data-testid="personal"
 			data-now={now.toISOString()}
@@ -490,6 +495,8 @@ export function PersonalView({
 					</ul>
 				</details>
 			)}
+			</div>
+			</div>
 		</div>
 	);
 }

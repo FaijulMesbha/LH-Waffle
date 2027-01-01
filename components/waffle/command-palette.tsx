@@ -102,12 +102,13 @@ export interface PaletteCommand {
 	run: () => void;
 }
 
-/** The four destinations the brief names (Today / Inbox / Memory / Academic). */
+/** The nav destinations (Today / Inbox / Memory / Academic / Tilawah). */
 export const PALETTE_NAV: readonly { label: string; href: string }[] = [
 	{ label: "Today", href: "/" },
 	{ label: "Inbox", href: "/inbox" },
 	{ label: "Memory", href: "/memory" },
 	{ label: "Academic", href: "/academic" },
+	{ label: "Tilawah", href: "/tilawah" },
 ];
 
 export interface PaletteContext {

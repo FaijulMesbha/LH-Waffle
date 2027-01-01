@@ -288,6 +288,10 @@ export interface AppearanceSettings {
 	/** Reading font size in px (12–24, default 16). Headings render as
 	 *  multiples of this, so one knob scales the document coherently. */
 	proseFontSize?: number;
+	/** Arabic font size in px (16–40, default 24): scales Arabic glyphs in
+	 *  the reading prose only — the recite/tilawah page keeps its own sizes.
+	 *  Feeds --lh-arabic-ratio against proseFontSize. */
+	arabicFontSize?: number;
 	/** Overall interface scale (0.9–1.1, default 1): multiplies the type
 	 *  ladder and the spacing base, so type, spacing, icon and control
 	 *  sizes grow/shrink together. Viewport-fit shells (dvh, safe-area
@@ -527,6 +531,7 @@ export interface FactorySettings {
 		background: string | null;
 		fontFamily: string | null;
 		proseFontSize: number;
+		arabicFontSize: number;
 		sessionNameSerif: boolean;
 		mdRendering: {
 			headingWeight: number;
@@ -550,6 +555,7 @@ export const FACTORY_SETTINGS: FactorySettings = {
 		background: null, // the dark default (#141414) lives in the mode's derivation curve
 		fontFamily: null, // Source Sans 3
 		proseFontSize: 16,
+		arabicFontSize: 24,
 		sessionNameSerif: true,
 		mdRendering: { headingWeight: 900, boldColor: null, italicColor: null },
 	},
@@ -589,6 +595,8 @@ export const EXTRACTION_PARALLELISM_CEILING = 6;
 
 const PROSE_FONT_MIN = 12;
 const PROSE_FONT_MAX = 24;
+const ARABIC_FONT_MIN = 16;
+const ARABIC_FONT_MAX = 40;
 
 /** Interface-scale bounds (the settings PUT rejects outside them; the
  *  sanitizer clamps). Exported for the PUT parser's message. */
@@ -728,6 +736,9 @@ function sanitizeAppearance(raw: Record<string, unknown>): AppearanceSettings {
 	}
 	if (typeof raw.proseFontSize === "number" && Number.isFinite(raw.proseFontSize)) {
 		out.proseFontSize = clamp(Math.round(raw.proseFontSize), PROSE_FONT_MIN, PROSE_FONT_MAX);
+	}
+	if (typeof raw.arabicFontSize === "number" && Number.isFinite(raw.arabicFontSize)) {
+		out.arabicFontSize = clamp(Math.round(raw.arabicFontSize), ARABIC_FONT_MIN, ARABIC_FONT_MAX);
 	}
 	if (typeof raw.uiScale === "number" && Number.isFinite(raw.uiScale)) {
 		out.uiScale = Math.round(clamp(raw.uiScale, UI_SCALE_MIN, UI_SCALE_MAX) * 100) / 100;

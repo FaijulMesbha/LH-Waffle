@@ -247,13 +247,90 @@ CREATE INDEX idx_notifications_personal ON notifications (personal_item_id)
   WHERE personal_item_id IS NOT NULL;
 `;
 
+const V5_SQL = `
+CREATE TABLE topics (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  sort TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'manual',
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  archived_at TEXT
+);
+CREATE INDEX idx_topics_course ON topics (course_id, sort);
+CREATE TABLE topic_nodes (
+  topic_id TEXT NOT NULL,
+  node_id TEXT NOT NULL,
+  confidence TEXT NOT NULL DEFAULT 'low',
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (topic_id, node_id)
+);
+`;
+
+const V6_SQL = `
+CREATE TABLE class_sessions (
+  id TEXT PRIMARY KEY,
+  block_id TEXT NOT NULL,
+  course_id TEXT NOT NULL,
+  on_date TEXT NOT NULL,
+  coverage_pct INTEGER NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (block_id, on_date)
+);
+CREATE INDEX idx_class_sessions_course ON class_sessions (course_id, on_date);
+`;
+
+const V7_SQL = `
+CREATE TABLE IF NOT EXISTS gcal_accounts (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  email TEXT,
+  scopes TEXT,
+  auth_mode TEXT NOT NULL DEFAULT 'oauth',
+  connected_at TEXT,
+  updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS gcal_calendars (
+  calendar_id TEXT PRIMARY KEY,
+  summary TEXT,
+  description TEXT,
+  color TEXT,
+  time_zone TEXT,
+  access_role TEXT,
+  is_primary INTEGER NOT NULL DEFAULT 0,
+  selected INTEGER NOT NULL DEFAULT 1,
+  sync_token TEXT,
+  last_sync_at TEXT,
+  last_full_sync_at TEXT,
+  updated_at TEXT
+);
+ALTER TABLE gcal_events ADD COLUMN calendar_name TEXT;
+ALTER TABLE gcal_events ADD COLUMN location TEXT;
+ALTER TABLE gcal_events ADD COLUMN description TEXT;
+ALTER TABLE gcal_events ADD COLUMN recurrence TEXT;
+ALTER TABLE gcal_events ADD COLUMN html_link TEXT;
+ALTER TABLE gcal_events ADD COLUMN attendees_json TEXT;
+ALTER TABLE gcal_events ADD COLUMN organizer_email TEXT;
+ALTER TABLE gcal_events ADD COLUMN event_type TEXT;
+ALTER TABLE gcal_events ADD COLUMN local_ref TEXT;
+ALTER TABLE gcal_events ADD COLUMN dirty INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE gcal_events ADD COLUMN color TEXT;
+ALTER TABLE gcal_events ADD COLUMN transparency TEXT;
+`;
+
 /** Applied oldest-first. Must stay sorted by version and never be reordered. */
 export const MIGRATIONS: readonly WaffleMigration[] = [
 	{ version: 1, sql: V1_SQL },
 	{ version: 2, sql: V2_SQL },
 	{ version: 3, sql: V3_SQL },
 	{ version: 4, sql: V4_SQL },
+	{ version: 5, sql: V5_SQL },
+	{ version: 6, sql: V6_SQL },
+	{ version: 7, sql: V7_SQL },
 ];
 
 /** The schema version this build understands. */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 7;

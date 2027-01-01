@@ -79,6 +79,7 @@ describe("appearanceVars — the mapping the provider applies", () => {
 	it("factory appearance: only the always-applied tokens move", () => {
 		const vars = appearanceVars(resolveAppearance(undefined));
 		assert.equal(vars["--lh-prose-size"], "16px");
+		assert.equal(vars["--lh-arabic-ratio"], "1.5");
 		assert.equal(vars["--lh-ui-scale"], "1");
 		assert.equal(vars["--lh-heading-weight"], "900");
 		assert.equal(vars["--font-prose"], undefined, "no font override at factory");
@@ -102,6 +103,7 @@ describe("appearanceVars — the mapping the provider applies", () => {
 		assert.equal(vars["--card"], "#182028", "raised +8 per channel: 10→18, 18→20, 20→28");
 		assert.equal(vars["--font-prose"], `"Georgia", var(--font-sans3), ui-sans-serif, system-ui, sans-serif`);
 		assert.equal(vars["--lh-prose-size"], "18px");
+		assert.equal(vars["--lh-arabic-ratio"], "1.333");
 		assert.equal(vars["--lh-ui-scale"], "0.9");
 		assert.equal(vars["--font-title"], "var(--font-prose)", "serif off → titles follow the prose font");
 		assert.equal(vars["--lh-heading-weight"], "700");
@@ -112,7 +114,7 @@ describe("appearanceVars — the mapping the provider applies", () => {
 	it("sessionNameSerif false alone: titles move, nothing else does", () => {
 		const vars = appearanceVars(resolveAppearance({ sessionNameSerif: false }));
 		assert.equal(vars["--font-title"], "var(--font-prose)");
-		assert.equal(Object.keys(vars).length, 4, "prose-size, ui-scale, heading-weight, font-title only");
+		assert.equal(Object.keys(vars).length, 5, "prose-size, arabic-ratio, ui-scale, heading-weight, font-title only");
 	});
 });
 

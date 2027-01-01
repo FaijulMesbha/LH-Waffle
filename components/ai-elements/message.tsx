@@ -35,6 +35,7 @@ import {
   type PluginConfig,
 } from "streamdown";
 import { mdComponents } from "@/components/md-blocks";
+import { AnnotatedText } from "@/components/arabic-annotations";
 import { repairMathForDisplay, transformMathDelimiters } from "@/src/core";
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
@@ -408,7 +409,7 @@ export const MessageResponse = memo(
     if (!near) {
       return (
         <div ref={ref} className={cn("lh-prose whitespace-pre-wrap", className)}>
-          {typeof content === "string" ? content : null}
+          {typeof content === "string" ? <AnnotatedText text={content} /> : null}
         </div>
       );
     }

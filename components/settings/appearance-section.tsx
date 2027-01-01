@@ -288,6 +288,25 @@ export function AppearanceSection({
 					}}
 				/>
 			</SettingsRow>
+			<SettingsRow label="Arabic font size" hint={`${resolved.arabicFontSize}px`} testid="row-arabic-size">
+				<CommitInput
+					type="number"
+					value={String(appearance?.arabicFontSize ?? "")}
+					placeholder="24"
+					ariaLabel="arabic font size"
+					testid="input-arabic-size"
+					onCommit={(v) => {
+						// Same absence rule as the prose size: empty unsets the key.
+						if (v === "") {
+							onSectionChange({ ...appearance, arabicFontSize: undefined });
+							return;
+						}
+						const n = Number(v);
+						if (!Number.isFinite(n)) return; // bad input: no write, factory stays
+						onSectionChange({ ...appearance, arabicFontSize: Math.min(40, Math.max(16, Math.round(n))) });
+					}}
+				/>
+			</SettingsRow>
 			<SettingsRow label="Interface scale" hint="Type, spacing and controls" testid="row-ui-scale">
 				<ThinSelect
 					value={String(resolved.uiScale)}

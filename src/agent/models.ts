@@ -1,6 +1,7 @@
 import {
 	clampThinkingLevel,
 	createModels,
+	createProvider,
 	getSupportedThinkingLevels,
 	type Api,
 	type AssistantMessage,
@@ -10,6 +11,7 @@ import {
 	type Models,
 	type StreamFunction,
 } from "@earendil-works/pi-ai";
+import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import type { ThinkingLevel } from "@earendil-works/pi-agent-core";
 import { type ModelRole } from "../../config.ts";
@@ -53,6 +55,44 @@ export type { ThinkingLevel };
 
 let collection: ReturnType<typeof createModels> | undefined;
 
+/** Strata Worker (owner addition): the local Qwen4 uncensored served by the
+ *  Strata engine's OpenAI-compatible endpoint — keyless, so the picker
+ *  always federates it. */
+export const STRATA_WORKER_PROVIDER = "strata-worker";
+const STRATA_WORKER_BASE_URL = "http://127.0.0.1:18451/v1";
+
+function strataWorkerProvider() {
+	return createProvider({
+		id: STRATA_WORKER_PROVIDER,
+		name: "Strata Worker",
+		baseUrl: STRATA_WORKER_BASE_URL,
+		// Keyless local server: present with a placeholder key so the
+		// OpenAI client sends its bearer header (the server ignores it).
+		auth: { apiKey: { name: "Strata Worker (keyless)", resolve: async () => ({ auth: { apiKey: "strata-local" } }) } },
+		models: [
+			{
+				id: "qwen4-35b-a3b-gsq-rco-uncensored",
+				name: "Qwen4 35B A3B GSQ RCO Uncensored",
+				api: "openai-completions",
+				provider: STRATA_WORKER_PROVIDER,
+				baseUrl: STRATA_WORKER_BASE_URL,
+				reasoning: true,
+				input: ["text", "image"],
+				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+				contextWindow: 524288,
+				maxTokens: 524280,
+				compat: {
+					supportsStore: false,
+					supportsDeveloperRole: false,
+					supportsReasoningEffort: false,
+					maxTokensField: "max_tokens",
+				},
+			},
+		],
+		api: openAICompletionsApi(),
+	});
+}
+
 /** The process-wide pi-ai Models collection — EVERY builtin provider's
  *  catalog (model slots wave, 2026-09-20): engines and the picker resolve
  *  against all of pi-ai's per-provider catalogs, so a settings slot can pin
@@ -65,6 +105,7 @@ export function piModels() {
 	if (!collection) {
 		collection = createModels({ identity: APP_IDENTITY });
 		for (const provider of builtinProviders()) collection.setProvider(provider);
+		collection.setProvider(strataWorkerProvider());
 	}
 	return collection;
 }

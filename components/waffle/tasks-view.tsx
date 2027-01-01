@@ -54,6 +54,11 @@ export function TasksView({
 	onMove,
 }: TasksViewProps) {
 	return (
+		<div className="flex h-full min-h-0 flex-col">
+			{/* Window-drag band above the page (home.tsx strip idiom, in-flow so
+			 *  nothing sits under it): the top edge drags on this surface too. */}
+			<div className="lh-drag select-none h-13 shrink-0" aria-hidden="true" />
+			<div className="min-h-0 flex-1 overflow-y-auto">
 		<div
 			data-testid="tasks"
 			className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-10 pt-6 sm:px-6"
@@ -110,6 +115,8 @@ export function TasksView({
 					empty="Nothing open. Capture something and it lands here."
 				/>
 			)}
+			</div>
+			</div>
 		</div>
 	);
 }

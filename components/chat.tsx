@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useChatSession } from "@/components/session";
 import { visibleQueuedSteers } from "@/components/session-core";
 import { SetupDialog } from "@/components/setup-dialog";
@@ -1190,6 +1191,39 @@ export function Chat({
 		void send({ type: "text", text: t });
 	};
 
+	/* HARNESS BUTTONS (owner, tilawah session 2027-01-01): edit the last
+	 * prompt back into the composer, or resend it verbatim. Stop already
+	 * lives on the composer's Enter/stop lane. The recite link jumps to the
+	 * voice page — the mic and the reference audio live there, not here. */
+	const router = useRouter();
+	const openRecitePage = () => router.push("/tilawah");
+	const lastUserText = (): string => {
+		for (let i = nativeMessages.length - 1; i >= 0; i--) {
+			const m = nativeMessages[i] as { role?: string; content?: unknown };
+			if (m.role !== "user") continue;
+			if (typeof m.content === "string") return m.content;
+			if (Array.isArray(m.content))
+				return m.content
+					.map((b) => ((b as { type?: string }).type === "text" ? ((b as { text?: string }).text ?? "") : ""))
+					.join("")
+					.trim();
+		}
+		return "";
+	};
+	const editLastPrompt = () => {
+		const t = lastUserText();
+		if (!t) return;
+		applyText(t);
+		composerInputRef.current?.focus();
+	};
+	const resendLastPrompt = () => {
+		if (busy || pending || compacting) return;
+		const t = lastUserText();
+		if (!t) return;
+		applyText(t);
+		doSend();
+	};
+
 	/* STEER VS SEND (owner arc 2026-10-03): a send while a turn runs steers
 	 * it — the quiet queue + the live agent's steering rail; the turn's own
 	 * stream lands the card when pi drains it. The branch is BUSY, not
@@ -1796,6 +1830,33 @@ export function Chat({
 						)
 					}
 					composer={
+						<div className="flex flex-col gap-1.5">
+						<div className="flex justify-end gap-1.5 px-2">
+							<button
+								type="button"
+								data-testid="harness-edit-prompt"
+								onClick={editLastPrompt}
+								className="cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 font-ui text-xs text-foreground transition-colors hover:bg-accent"
+							>
+								Edit prompt
+							</button>
+							<button
+								type="button"
+								data-testid="harness-resend"
+								onClick={resendLastPrompt}
+								className="cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 font-ui text-xs text-foreground transition-colors hover:bg-accent"
+							>
+								Resend
+							</button>
+							<button
+								type="button"
+								data-testid="harness-recite-link"
+								onClick={openRecitePage}
+								className="cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 font-ui text-xs text-foreground transition-colors hover:bg-accent"
+							>
+								Recite &amp; score
+							</button>
+						</div>
 						<Composer
 							// Stop aborts ANY in-flight turn (stream-reattach wave): the
 							// square renders while a reattached/wake turn runs too — the
@@ -1816,6 +1877,7 @@ export function Chat({
 							onNext={sendNext}
 							placeholder={nextReady ? "Ask anything, or press Enter for the next one." : undefined}
 						/>
+						</div>
 					}
 					onSubmitAnswer={(output) => {
 						if (!pending) return;

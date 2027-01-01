@@ -325,6 +325,11 @@ export function InboxSurface() {
 	);
 
 	return (
+		<div className="flex h-full min-h-0 flex-col">
+			{/* Window-drag band above the page (home.tsx strip idiom, in-flow so
+			 *  nothing sits under it): the top edge drags on this surface too. */}
+			<div className="lh-drag select-none h-13 shrink-0" aria-hidden="true" />
+			<div className="min-h-0 flex-1 overflow-y-auto">
 		<div className="mx-auto flex w-full max-w-3xl flex-col px-6 pb-10 pt-6">
 			<div className="mb-4 flex items-baseline justify-between">
 				<h1 className="font-title text-2xl tracking-tight">Inbox</h1>
@@ -345,6 +350,8 @@ export function InboxSurface() {
 				/>
 			)}
 			<EntryDrawer entry={selected?.entry ?? null} onClose={() => setSelected(null)} />
+			</div>
+			</div>
 		</div>
 	);
 }

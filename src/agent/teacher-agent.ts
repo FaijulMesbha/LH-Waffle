@@ -204,6 +204,13 @@ function baseAgentOptions(kind: AgentKind, opts: AgentBuildOptions, tools: Agent
 	// the normal no-observer path (tests, env-off).
 	const providerEvents = opts.chatId ? providerEventObserver(opts.chatId, kind) : undefined;
 	const seenInputs = new Set((opts.messages ?? []).map((m) => (m as { id?: string }).id).filter(Boolean));
+	// Loop guard: block repeated identical tool calls only (no total cap).
+	// Threshold by model: DeepSeek 100, Qwen4 15, other 15.
+	const modelId = String(engine.model.id || "");
+	const repeatLimit = /deepseek/i.test(modelId) ? 100 : /qwen/i.test(modelId) ? 15 : 15;
+	let lastToolKey = "";
+	let sameToolStreak = 0;
+	const toolCallCounts = new Map<string, number>();
 	const agent = new Agent({
 		identity: APP_IDENTITY,
 		sessionId: opts.chatId,
@@ -246,6 +253,29 @@ function baseAgentOptions(kind: AgentKind, opts: AgentBuildOptions, tools: Agent
 		// an abort's dangling question call gets its INTERRUPTED result. It
 		// must never throw (pi's convertToLlm contract).
 		convertToLlm: toLlmMessages,
+		beforeToolCall: async ({ toolCall, args }) => {
+			let key: string;
+			try {
+				key = `${toolCall.name}:${JSON.stringify(args)}`;
+			} catch {
+				key = `${toolCall.name}:?`;
+			}
+			const same = (toolCallCounts.get(key) ?? 0) + 1;
+			toolCallCounts.set(key, same);
+			if (lastToolKey === key) sameToolStreak++;
+			else {
+				lastToolKey = key;
+				sameToolStreak = 1;
+			}
+			if (sameToolStreak >= repeatLimit || same >= repeatLimit) {
+				return {
+					block: true,
+					terminate: true,
+					reason: `Loop guard: this exact ${toolCall.name} call has repeated ${Math.max(sameToolStreak, same)} times (limit ${repeatLimit} for ${modelId || "this model"}). Its result will not change. Do not call it again; use what you already have or say what is missing.`,
+				};
+			}
+			return undefined;
+		},
 		prepareRequest: (request) => {
 			if (opts.callPurpose) {
 				let learner = false, automatic = false;

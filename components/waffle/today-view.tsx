@@ -113,6 +113,11 @@ export function TodayView({
 	const marker = todayMarker(now ?? new Date());
 
 	return (
+		<div className="flex h-full min-h-0 flex-col">
+			{/* Window-drag band above the page (home.tsx strip idiom, in-flow so
+			 *  nothing sits under it): the top edge drags on this surface too. */}
+			<div className="lh-drag select-none h-13 shrink-0" aria-hidden="true" />
+			<div className="min-h-0 flex-1 overflow-y-auto">
 		<div data-testid="today" className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pb-10 pt-6 sm:px-6">
 			<header className="flex items-baseline justify-between px-2">
 				<h1 className="font-title text-2xl tracking-tight">Today</h1>
@@ -210,6 +215,8 @@ export function TodayView({
 					<p className="px-2 py-2 text-xs text-muted-foreground/60">Nothing resurfaced.</p>
 				)}
 			</section>
+			</div>
+			</div>
 		</div>
 	);
 }

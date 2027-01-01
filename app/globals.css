@@ -63,6 +63,11 @@
 	   the reskin's hand-tuned 16.5 to the ladder's 16.) */
 	--lh-prose-size: 16px;
 	--lh-prose-leading: 1.5;
+	/* Arabic glyph scale: scaled Arabic words outgrow an English-size line
+	   box, so the effective leading grows with the ratio (reading-aid port,
+	   2027-01-01). Static token — the repo carries no Arabic-size knob. */
+	--lh-arabic-ratio: 1.5;
+	--lh-arabic-leading: max(var(--lh-prose-leading), calc(var(--lh-arabic-ratio) * 1.5));
 	/* Markdown heading weight (appearance settings; 900 = the Black cut). */
 	--lh-heading-weight: 900;
 	/* INTERFACE SCALE (appearance settings): the type ladder and the
@@ -114,6 +119,11 @@
 	   the reskin's hand-tuned 16.5 to the ladder's 16.) */
 	--lh-prose-size: 16px;
 	--lh-prose-leading: 1.5;
+	/* Arabic glyph scale: scaled Arabic words outgrow an English-size line
+	   box, so the effective leading grows with the ratio (reading-aid port,
+	   2027-01-01). Static token — the repo carries no Arabic-size knob. */
+	--lh-arabic-ratio: 1.5;
+	--lh-arabic-leading: max(var(--lh-prose-leading), calc(var(--lh-arabic-ratio) * 1.5));
 	/* Markdown heading weight (appearance settings; 900 = the Black cut). */
 	--lh-heading-weight: 900;
 	/* Same interface-scale value as :root. */
@@ -242,7 +252,14 @@ body {
 .lh-prose {
 	font-family: var(--font-prose);
 	font-size: var(--lh-prose-size);
-	line-height: var(--lh-prose-leading);
+	line-height: var(--lh-arabic-leading);
+}
+
+/* Block prose elements and table cells carry the Arabic-aware leading so a
+   scaled Arabic word cannot outgrow its line box (reading aid, 2027-01-01).
+   Unlayered beats the utility layer; :where keeps specificity zero. */
+.lh-prose :where(p, li, td, th, blockquote) {
+	line-height: var(--lh-arabic-leading);
 }
 
 /* Session-name weight (owner, fix wave round 3): with the serif toggle
@@ -282,6 +299,7 @@ body {
    under .lh-prose and stay untouched. */
 .lh-prose :where(h1, h2, h3, h4, h5, h6) {
 	font-weight: var(--lh-heading-weight, 900);
+	line-height: max(1.2, calc(var(--lh-arabic-ratio) * 1.5));
 }
 
 /* lh-input (owner, typography round 2): lh-prose's 1.5 READING leading
@@ -425,9 +443,11 @@ body {
 	   Unlayered CSS beats the cells' own utility-layer text-sm, and the
 	   :where keeps specificity zero — the override wins on layering alone. */
 	font-size: var(--lh-prose-size);
+	line-height: var(--lh-arabic-leading);
 }
 [data-streamdown="table"] :where(th, td) {
 	font-size: inherit;
+	line-height: inherit;
 }
 /* Column separators: a hairline left rule on every cell but the first in
    its row (owner ask, 2026-09-19) — border-collapse merges it with the row

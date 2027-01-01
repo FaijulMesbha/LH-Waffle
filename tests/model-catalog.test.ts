@@ -172,6 +172,18 @@ describe("the model slots surface (model slots wave, 2026-09-20)", () => {
 		}
 	});
 
+	it("Strata Worker is always federated (keyless local source)", () => {
+		const provider = catalogProviders().find((p) => p.id === "strata-worker");
+		assert.equal(provider?.keyPresent, true);
+		const entry = modelCatalog().models.find((m) => m.provider === "strata-worker");
+		assert.equal(entry?.id, "qwen4-35b-a3b-gsq-rco-uncensored");
+		assert.equal(entry?.contextWindow, 524288);
+		assert.equal(
+			validateModelsSettings({ strong: { model: { provider: "strata-worker", id: "qwen4-35b-a3b-gsq-rco-uncensored" } } }).ok,
+			true,
+		);
+	});
+
 	it("catalogProviders reads keys env-wins, fresh per call", () => {
 		const before = catalogProviders().find((p) => p.id === "zai");
 		assert.equal(before?.keyPresent, false);
